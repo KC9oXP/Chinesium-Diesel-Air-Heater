@@ -4,6 +4,9 @@ A small Windows program that controls a diesel air heater over Bluetooth LE. It
 does the same job as the Android app "AirHeaterBLE" 2.4.0, for heaters that
 advertise a Bluetooth name containing `BYD`.
 
+**[Download the latest version for Windows](https://github.com/KC9oXP/Chinesium-Diesel-Air-Heater/releases/latest)**:
+get the `HeaterControl` zip under Assets, unzip it and run `HeaterControl.exe`.
+
 > **Only partly tested with a real heater.** Reading the status, turning the
 > heater on and off and changing the level work on one heater. Temperature mode
 > and the fault messages come from studying the Android app and have only been
@@ -16,9 +19,7 @@ Bluetooth, to turn the heater off.
 
 ## Use
 
-Download the zip from
-[Releases](https://github.com/KC9oXP/Chinesium-Diesel-Air-Heater/releases).
-It needs Windows 10 version 2004 or later and a Bluetooth LE adapter. There is
+Needs Windows 10 version 2004 or later and a Bluetooth LE adapter. There is
 nothing to install.
 
 1. Close the phone app. The heater accepts one connection at a time.
