@@ -20,12 +20,14 @@ and `SHA256SUMS.txt` in `releases`. If Inno Setup is missing, install it with:
 
 `.github/workflows/build.yml` builds and tests both packages on every push. It
 also installs, starts and uninstalls the program on a clean Windows machine.
-Pushing a version tag publishes the packages, but only if all of that passes.
+Pushing a version tag, or using the button in step 4, publishes the packages, but only if all of that passes.
 
 1. Change the version in `CMakeLists.txt`. It is not written anywhere else.
 2. Write `docs/release-notes/v<version>.md`.
 3. Push to `main` and wait for the build to pass.
-4. Push the tag, for example `git tag v0.3.1` then `git push origin v0.3.1`.
+4. Push the tag, for example `git tag v0.3.1` then `git push origin v0.3.1`. Or
+   open the Build workflow under Actions on GitHub, choose **Run workflow** and
+   keep `main`; that makes the tag for you.
 
 The tag must match the version in `CMakeLists.txt`, or nothing is published.
 

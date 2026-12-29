@@ -1,11 +1,13 @@
 name: Build
 
-# Every push builds and tests the packages. A version tag also publishes them.
+# Every push builds and tests the packages. A version tag, or the "Run workflow"
+# button on main, also publishes them.
 on:
   push:
     branches: ['**']
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -53,7 +55,7 @@ jobs:
 
   publish:
     name: Publish the release
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: windows
     runs-on: ubuntu-latest
     permissions:
@@ -69,6 +71,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd releases && sha256sum --check SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" releases/* --verify-tag \
-            --title "Chinesium Diesel Air Heater ${GITHUB_REF_NAME#v}" \
-            --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
+          version=$(sed -nE 's/^project\(HeaterControl VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
+          # Makes the tag too, when the button was used. Stops if the release exists.
+          gh release create "v$version" releases/* --target "$GITHUB_SHA" \
+            --title "Chinesium Diesel Air Heater $version" \
+            --notes-file "docs/release-notes/v$version.md"
