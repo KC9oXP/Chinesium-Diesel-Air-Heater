@@ -1,4 +1,6 @@
-HeaterControl.exe includes code from the projects below.
+HeaterControl.exe includes code from the projects below. The MinGW-w64 and GCC
+sections apply only when it is built with MinGW, as versions up to 0.3.0 were.
+Later releases are built with Microsoft Visual C++ and include its runtime library.
 
 ==== C++/WinRT ====
 

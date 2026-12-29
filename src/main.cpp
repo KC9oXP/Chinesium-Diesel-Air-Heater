@@ -14,6 +14,7 @@ using std::max;  // gdiplus.h expects these when NOMINMAX is set
 using std::min;
 #include <gdiplus.h>
 
+#include "app_version.h"
 #include "ble.h"
 #include "resource.h"
 #include "session.h"
@@ -816,7 +817,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR commandLine, int show) 
     AdjustWindowRectExForDpi(&r, style, FALSE, 0, static_cast<UINT>(app.dpi));
     SetWindowPos(window, nullptr, 0, 0, r.right - r.left, r.bottom - r.top, SWP_NOMOVE | SWP_NOZORDER);
 
-    Log(L"Started 0.3.0");
+    Log(L"Started " APP_VERSION_W);
     app.ble->RepairRadio();
     if (std::wstring(commandLine).find(L"--demo") != std::wstring::npos) StartDemo();
     else if (app.settings.autoConnect) Start();

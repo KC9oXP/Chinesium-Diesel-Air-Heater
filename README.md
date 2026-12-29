@@ -5,7 +5,15 @@ does the same job as the Android app "AirHeaterBLE" 2.4.0, for heaters that
 advertise a Bluetooth name containing `BYD`.
 
 **[Download the latest version for Windows](https://github.com/KC9oXP/Chinesium-Diesel-Air-Heater/releases/latest)**:
-get the `HeaterControl` zip under Assets, unzip it and run `HeaterControl.exe`.
+under Assets, get one of these.
+
+| File | What it is |
+| --- | --- |
+| `HeaterControl-<version>-windows-setup.exe` | Installer. Adds a Start menu shortcut and an uninstaller; needs no administrator rights. |
+| `HeaterControl-<version>-windows-portable.zip` | Portable. Unzip it and run `HeaterControl.exe`. |
+
+There is no Linux package, because the program uses the Windows Bluetooth and
+window system directly. The files are not signed, so Windows may show a warning.
 
 > **Only partly tested with a real heater.** Reading the status, turning the
 > heater on and off and changing the level work on one heater. Temperature mode
@@ -19,11 +27,10 @@ Bluetooth, to turn the heater off.
 
 ## Use
 
-Needs Windows 10 version 2004 or later and a Bluetooth LE adapter. There is
-nothing to install.
+Needs 64-bit Windows 10 version 2004 or later and a Bluetooth LE adapter.
 
 1. Close the phone app. The heater accepts one connection at a time.
-2. Run `HeaterControl.exe`, choose **Find heater**, pick your heater and choose
+2. Start Heater Control, choose **Find heater**, pick your heater and choose
    **Connect**. If it is not listed, tick **Show all Bluetooth devices**.
 3. If the heater does not answer, check the passcode in **Settings**. It starts
    as 1234.
@@ -84,11 +91,11 @@ heater, this program is meant to as well.
 
 Settings, including the passcode in plain text, are in
 `%APPDATA%\Heater Control`. The log is in `%LOCALAPPDATA%\Heater Control`. It
-holds the heater's Bluetooth address and its replies, but not the passcode.
+holds the heater's Bluetooth address and its replies, but not the passcode. Uninstalling leaves both in place.
 
 ## Building
 
-See [docs/BUILDING.md](docs/BUILDING.md).
+See [docs/BUILDING.md](docs/BUILDING.md), which also covers making a release.
 
 ## License
 

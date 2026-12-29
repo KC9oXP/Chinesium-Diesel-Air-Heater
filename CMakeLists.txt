@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(HeaterControl VERSION 0.3.0 LANGUAGES CXX)
+project(HeaterControl VERSION 0.3.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -29,10 +29,14 @@ add_test(NAME tests COMMAND tests)
 
 if(WIN32)
   enable_language(RC)
+  # The version is set once, in project() above.
+  configure_file(src/app_version.h.in generated/app_version.h @ONLY)
+  configure_file(src/app.manifest.in generated/app.manifest @ONLY)
   add_executable(HeaterControl WIN32
     src/main.cpp src/ble.cpp src/storage.cpp src/app.rc)
   target_compile_definitions(HeaterControl PRIVATE
     UNICODE _UNICODE NOMINMAX _WIN32_WINNT=0x0A00 _CRT_SECURE_NO_WARNINGS)
+  target_include_directories(HeaterControl PRIVATE "${CMAKE_BINARY_DIR}/generated")
   target_link_libraries(HeaterControl PRIVATE
     core gdiplus comctl32 shell32 ole32 oleaut32 uuid runtimeobject)
   if(MSVC)

@@ -3,19 +3,35 @@
 Written in C++20. Bluetooth goes through C++/WinRT, Microsoft's C++ interface to
 the Windows Bluetooth LE API.
 
-## Visual Studio
+## Windows packages on your PC
 
-Not tried yet; the program has only been built with MinGW so far. Visual Studio
-2022 with "Desktop development with C++" and a Windows SDK should be enough,
-because the SDK includes the C++/WinRT headers.
+Needs Visual Studio 2022 or later (or its Build Tools) with "Desktop development
+with C++", which includes CMake and the Windows SDK, and Inno Setup 6. In
+PowerShell, from the top folder of the repository:
 
-    cmake -B build
-    cmake --build build --config Release
-    ctest --test-dir build -C Release
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\windows\build-packages.ps1
+
+That builds the program, runs the tests, and puts the installer, the portable zip
+and `SHA256SUMS.txt` in `releases`. If Inno Setup is missing, install it with:
+
+    winget install --id JRSoftware.InnoSetup --exact --source winget
+
+## Making a release
+
+`.github/workflows/build.yml` builds and tests both packages on every push. It
+also installs, starts and uninstalls the program on a clean Windows machine.
+Pushing a version tag publishes the packages, but only if all of that passes.
+
+1. Change the version in `CMakeLists.txt`. It is not written anywhere else.
+2. Write `docs/release-notes/v<version>.md`.
+3. Push to `main` and wait for the build to pass.
+4. Push the tag, for example `git tag v0.3.1` then `git push origin v0.3.1`.
+
+The tag must match the version in `CMakeLists.txt`, or nothing is published.
 
 ## MinGW-w64
 
-Built with GCC 13 on Ubuntu 24.04. MinGW has no C++/WinRT headers, so generate
+Used for 0.3.0 and earlier, with GCC 13 on Ubuntu 24.04. MinGW has no C++/WinRT headers, so generate
 them with the `cppwinrt` tool (https://github.com/microsoft/cppwinrt) from the
 `.winmd` files in the `Microsoft.Windows.SDK.Contracts` NuGet package:
 

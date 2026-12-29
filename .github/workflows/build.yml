@@ -1,0 +1,74 @@
+name: Build
+
+# Every push builds and tests the packages. A version tag also publishes them.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows installer and portable
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version and release notes
+        shell: pwsh
+        run: |
+          $match = Select-String -LiteralPath CMakeLists.txt -Pattern '^project\(HeaterControl VERSION (\d+\.\d+\.\d+)'
+          $tag = "v$($match.Matches[0].Groups[1].Value)"
+          if (-not (Test-Path -LiteralPath "docs/release-notes/$tag.md")) { throw "docs/release-notes/$tag.md is missing." }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) {
+            throw "Tag $env:GITHUB_REF_NAME does not match $tag in CMakeLists.txt."
+          }
+
+      - name: Install Inno Setup if the runner lacks it
+        shell: pwsh
+        run: |
+          if (-not (Test-Path -LiteralPath "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup could not be installed.' }
+          }
+
+      # Windows PowerShell, the one every PC has.
+      - name: Build, test and package
+        shell: powershell
+        run: .\packaging\windows\build-packages.ps1
+
+      - name: Install, start and uninstall the packages
+        shell: powershell
+        run: .\packaging\windows\test-packages.ps1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-packages
+          path: releases/
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    if: github.ref_type == 'tag'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-packages
+          path: releases
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd releases && sha256sum --check SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" releases/* --verify-tag \
+            --title "Chinesium Diesel Air Heater ${GITHUB_REF_NAME#v}" \
+            --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
